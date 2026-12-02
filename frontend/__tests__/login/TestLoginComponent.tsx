@@ -8,10 +8,13 @@ import { act } from "react-dom/test-utils";
 
 describe("LoginRefreshComponent", () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
+    jest.spyOn(global, "setInterval");
   });
+
   afterEach(() => {
     jest.clearAllTimers();
+    jest.restoreAllMocks();
     jest.useRealTimers();
   });
 
