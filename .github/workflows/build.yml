@@ -54,7 +54,7 @@ jobs:
         run: "echo -e \"\n//npm.pkg.github.com/:_authToken=${{secrets.GITHUB_TOKEN}}\" >> .npmrc"
         working-directory: frontend
 
-      - run: npm install
+      - run: npm ci --include=dev
         working-directory: frontend
         env:
           NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
