@@ -2,7 +2,7 @@ name: Update Dependency Graph for sbt
 on:
   push:
     branches:
-      - main
+      - master
   workflow_dispatch: 
 permissions:
   contents: read
