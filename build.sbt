@@ -4,7 +4,7 @@ import com.typesafe.sbt.packager.docker.{Cmd, DockerPermissionStrategy}
 
 name := "VaultDoor"
  
-version := "1.0" 
+version := "1.0"
       
 lazy val `vaultdoor` = (project in file(".")).enablePlugins(PlayScala)
 
@@ -12,7 +12,14 @@ scalaVersion := "2.12.13"
 scalacOptions +="-target:jvm-1.8"
 javacOptions ++= Seq("-source", "1.8","-target","1.8")
 
-libraryDependencies ++= Seq( guice , ehcache, ws , specs2 % Test )
+libraryDependencies ++= Seq(guice, ehcache, ws)
+
+libraryDependencies ~= { dependencies =>
+  dependencies.filterNot { dependency =>
+    dependency.organization == "com.typesafe.play" &&
+      dependency.name == "play-test"
+  }
+}
 
 unmanagedResourceDirectories in Test +=  { baseDirectory ( _ /"target/web/public/test" ).value }
 
@@ -33,17 +40,15 @@ libraryDependencies ++= Seq(
   "commons-io" % "commons-io" % "2.7",
   "ch.qos.logback" % "logback-classic" % "1.2.3",
   "com.github.scopt" %% "scopt" % "3.7.1",
-  "io.circe" %% "circe-yaml" % "0.13.0",
   "org.mongodb.scala" %% "mongo-scala-driver" % "2.6.0",
   "ai.snips" %% "play-mongo-bson" % "0.5.1",
   "com.sksamuel.elastic4s" %% "elastic4s-http" % elastic4sVersion,
   "com.sksamuel.elastic4s" %% "elastic4s-circe" % elastic4sVersion,
   "com.sksamuel.elastic4s" %% "elastic4s-http-streams" % elastic4sVersion,
-  "com.sksamuel.elastic4s" %% "elastic4s-testkit" % elastic4sVersion % "test",
-  "com.sksamuel.elastic4s" %% "elastic4s-embedded" % elastic4sVersion % "test",
   "com.github.scredis" %% "scredis" % "2.3.3",
   "org.specs2" %% "specs2-core" % "4.5.1" % Test,
   "org.specs2" %% "specs2-mock" % "4.5.1" % Test,
+  "org.specs2" %% "specs2-junit" % "4.5.1" % Test,
   "org.mockito" % "mockito-core" % "2.28.2" % Test,
   "com.typesafe.akka" %% "akka-actor" % akkaVersion,
   "com.typesafe.akka" %% "akka-slf4j" % akkaVersion,
@@ -60,11 +65,23 @@ libraryDependencies ++= Seq(
   "com.nimbusds" % "nimbus-jose-jwt" % "9.37.2",
 )
 
-//snyk updates
+val jacksonVersion = "2.18.12"
+
 libraryDependencies ++= Seq(
-  "com.fasterxml.jackson.core" % "jackson-databind" % "2.9.10.8",
-  "com.google.guava" % "guava" % "30.0-jre",
-  "org.apache.httpcomponents" % "httpclient" % "4.5.13"
+  "com.fasterxml.jackson.core" % "jackson-databind" % jacksonVersion,
+  "com.fasterxml.jackson.core" % "jackson-core" % jacksonVersion,
+  "com.fasterxml.jackson.core" % "jackson-annotations" % jacksonVersion,
+  "com.google.guava" % "guava" % "33.4.8-jre",
+  "org.apache.httpcomponents" % "httpclient" % "4.5.14"
+)
+
+dependencyOverrides ++= Seq(
+  "com.fasterxml.jackson.core" % "jackson-databind" % jacksonVersion,
+  "com.fasterxml.jackson.core" % "jackson-core" % jacksonVersion,
+  "com.fasterxml.jackson.core" % "jackson-annotations" % jacksonVersion,
+  "com.fasterxml.jackson.datatype" % "jackson-datatype-jdk8" % jacksonVersion,
+  "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % jacksonVersion,
+  "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion
 )
 
 enablePlugins(RpmPlugin, SystemdPlugin)
