@@ -72,7 +72,7 @@ libraryDependencies ++= Seq(
   "com.fasterxml.jackson.core" % "jackson-databind" % jacksonVersion,
   "com.fasterxml.jackson.core" % "jackson-core" % jacksonVersion,
   "com.fasterxml.jackson.core" % "jackson-annotations" % jacksonVersion,
-  "com.google.guava" % "guava" % "33.4.8-jre",
+  "com.google.guava" % "guava" % "33.8.0-jre",
   "org.apache.httpcomponents" % "httpclient" % "4.5.14"
 )
 
