@@ -25,7 +25,8 @@ unmanagedResourceDirectories in Test +=  { baseDirectory ( _ /"target/web/public
 
 unmanagedBase := baseDirectory.value / "lib"
 
-val akkaVersion = "2.5.26"
+val akkaVersion = "2.5.31"
+val akkaHttpVersion = "10.1.15"
 val circeVersion = "0.13.0"
 val slf4jVersion = "1.7.25"
 val elastic4sVersion = "6.5.1"
@@ -81,7 +82,9 @@ dependencyOverrides ++= Seq(
   "com.fasterxml.jackson.core" % "jackson-annotations" % jacksonVersion,
   "com.fasterxml.jackson.datatype" % "jackson-datatype-jdk8" % jacksonVersion,
   "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % jacksonVersion,
-  "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion
+  "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion,
+  "com.typesafe.akka" %% "akka-http-core" % akkaHttpVersion,
+  "com.typesafe.akka" %% "akka-parsing" % akkaHttpVersion
 )
 
 enablePlugins(RpmPlugin, SystemdPlugin)
