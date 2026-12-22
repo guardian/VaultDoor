@@ -38,7 +38,7 @@ libraryDependencies ++= Seq(
   "com.dripower" %% "play-circe" % "2711.0",
   "org.slf4j" % "slf4j-api" % slf4jVersion,
   "commons-codec" % "commons-codec" % "1.13",
-  "commons-io" % "commons-io" % "2.7",
+  "commons-io" % "commons-io" % "2.21.0",
   "ch.qos.logback" % "logback-classic" % "1.2.3",
   "com.github.scopt" %% "scopt" % "3.7.1",
   "org.mongodb.scala" %% "mongo-scala-driver" % "2.6.0",
