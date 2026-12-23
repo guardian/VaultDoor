@@ -30,6 +30,7 @@ val akkaHttpVersion = "10.1.15"
 val circeVersion = "0.13.0"
 val slf4jVersion = "1.7.25"
 val elastic4sVersion = "6.5.1"
+val logbackVersion = "1.2.13"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core" % circeVersion,
@@ -39,7 +40,7 @@ libraryDependencies ++= Seq(
   "org.slf4j" % "slf4j-api" % slf4jVersion,
   "commons-codec" % "commons-codec" % "1.13",
   "commons-io" % "commons-io" % "2.21.0",
-  "ch.qos.logback" % "logback-classic" % "1.2.3",
+  "ch.qos.logback" % "logback-classic" % logbackVersion,
   "com.github.scopt" %% "scopt" % "3.7.1",
   "org.mongodb.scala" %% "mongo-scala-driver" % "2.6.0",
   "ai.snips" %% "play-mongo-bson" % "0.5.1",
@@ -85,7 +86,9 @@ dependencyOverrides ++= Seq(
   "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion,
   "com.typesafe.akka" %% "akka-http-core" % akkaHttpVersion,
   "com.typesafe.akka" %% "akka-parsing" % akkaHttpVersion,
-  "org.typelevel" %% "jawn-parser" % "1.7.0"
+  "org.typelevel" %% "jawn-parser" % "1.7.0",
+  "ch.qos.logback" % "logback-core" % logbackVersion,
+  "ch.qos.logback" % "logback-classic" % logbackVersion
 )
 
 enablePlugins(RpmPlugin, SystemdPlugin)
