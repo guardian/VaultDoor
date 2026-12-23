@@ -87,7 +87,9 @@ dependencyOverrides ++= Seq(
   "com.typesafe.akka" %% "akka-parsing" % akkaHttpVersion,
   "org.typelevel" %% "jawn-parser" % "1.7.0",
   "ch.qos.logback" % "logback-core" % logbackVersion,
-  "ch.qos.logback" % "logback-classic" % logbackVersion
+  "ch.qos.logback" % "logback-classic" % logbackVersion,
+  "com.google.guava" % "guava" % "33.8.0-jre",
+  "commons-io" % "commons-io" % "2.21.0"
 )
 
 enablePlugins(RpmPlugin, SystemdPlugin)
