@@ -3,7 +3,6 @@ import { shallow, mount } from "enzyme";
 import { act } from "react-dom/test-utils";
 import FilterableList from "../../app/common/FilterableList";
 import sinon from "sinon";
-import expect from "expect";
 
 describe("FilterableList", () => {
   const timeoutIterationLimit = 10;

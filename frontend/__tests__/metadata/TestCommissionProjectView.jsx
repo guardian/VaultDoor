@@ -1,7 +1,6 @@
 import React from "react";
 import { shallow, mount } from "enzyme";
 import CommissionProjectView from "../../app/metadata/CommissionProjectView.jsx";
-import expect from "expect";
 
 describe("CommissionProjectView", () => {
   it("should display an unordered list of working group->commission->project->master", () => {

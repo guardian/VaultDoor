@@ -25,10 +25,12 @@ unmanagedResourceDirectories in Test +=  { baseDirectory ( _ /"target/web/public
 
 unmanagedBase := baseDirectory.value / "lib"
 
-val akkaVersion = "2.5.26"
+val akkaVersion = "2.5.31"
+val akkaHttpVersion = "10.1.15"
 val circeVersion = "0.13.0"
 val slf4jVersion = "1.7.25"
 val elastic4sVersion = "6.5.1"
+val logbackVersion = "1.2.13"
 
 libraryDependencies ++= Seq(
   "io.circe" %% "circe-core" % circeVersion,
@@ -37,8 +39,8 @@ libraryDependencies ++= Seq(
   "com.dripower" %% "play-circe" % "2711.0",
   "org.slf4j" % "slf4j-api" % slf4jVersion,
   "commons-codec" % "commons-codec" % "1.13",
-  "commons-io" % "commons-io" % "2.7",
-  "ch.qos.logback" % "logback-classic" % "1.2.3",
+  "commons-io" % "commons-io" % "2.21.0",
+  "ch.qos.logback" % "logback-classic" % logbackVersion,
   "com.github.scopt" %% "scopt" % "3.7.1",
   "org.mongodb.scala" %% "mongo-scala-driver" % "2.6.0",
   "ai.snips" %% "play-mongo-bson" % "0.5.1",
@@ -71,7 +73,7 @@ libraryDependencies ++= Seq(
   "com.fasterxml.jackson.core" % "jackson-databind" % jacksonVersion,
   "com.fasterxml.jackson.core" % "jackson-core" % jacksonVersion,
   "com.fasterxml.jackson.core" % "jackson-annotations" % jacksonVersion,
-  "com.google.guava" % "guava" % "33.4.8-jre",
+  "com.google.guava" % "guava" % "33.8.0-jre",
   "org.apache.httpcomponents" % "httpclient" % "4.5.14"
 )
 
@@ -81,7 +83,12 @@ dependencyOverrides ++= Seq(
   "com.fasterxml.jackson.core" % "jackson-annotations" % jacksonVersion,
   "com.fasterxml.jackson.datatype" % "jackson-datatype-jdk8" % jacksonVersion,
   "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % jacksonVersion,
-  "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion
+  "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion,
+  "com.typesafe.akka" %% "akka-http-core" % akkaHttpVersion,
+  "com.typesafe.akka" %% "akka-parsing" % akkaHttpVersion,
+  "org.typelevel" %% "jawn-parser" % "1.7.0",
+  "ch.qos.logback" % "logback-core" % logbackVersion,
+  "ch.qos.logback" % "logback-classic" % logbackVersion
 )
 
 enablePlugins(RpmPlugin, SystemdPlugin)
