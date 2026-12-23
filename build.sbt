@@ -84,7 +84,8 @@ dependencyOverrides ++= Seq(
   "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % jacksonVersion,
   "com.fasterxml.jackson.module" %% "jackson-module-scala" % jacksonVersion,
   "com.typesafe.akka" %% "akka-http-core" % akkaHttpVersion,
-  "com.typesafe.akka" %% "akka-parsing" % akkaHttpVersion
+  "com.typesafe.akka" %% "akka-parsing" % akkaHttpVersion,
+  "org.typelevel" %% "jawn-parser" % "1.7.0"
 )
 
 enablePlugins(RpmPlugin, SystemdPlugin)
