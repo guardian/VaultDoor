@@ -100,7 +100,7 @@ const FilterableList: React.FC<FilterableListProps<any>> = (props) => {
         const searchParamLwr = searchParam.toLowerCase();
         setFilteredStaticContent(
           props.unfilteredContent.filter((entry) => {
-            entry.name.toLowerCase().includes(searchParamLwr);
+            return entry.name.toLowerCase().includes(searchParamLwr);
           })
         );
       }

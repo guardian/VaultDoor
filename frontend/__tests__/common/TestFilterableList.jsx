@@ -1,328 +1,318 @@
 import React from "react";
-import { shallow, mount } from "enzyme";
-import { act } from "react-dom/test-utils";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import FilterableList from "../../app/common/FilterableList";
-import sinon from "sinon";
 
 describe("FilterableList", () => {
-  const timeoutIterationLimit = 10;
+  const endpoint = "http://mock-server/endpoint";
 
-  beforeEach(() => fetch.resetMocks());
+  const mockData = [
+    { name: "row1", value: "value1" },
+    { name: "row2", value: "value2" },
+    { name: "row3", value: "value3" },
+  ];
 
-  it("should load data on mount if initialLoad is true", (done) => {
-    let shouldContinue = false;
-    const mockData = [
-      { name: "row1", value: "value1" },
-      { name: "row2", value: "value2" },
-      { name: "row3", value: "value3" },
-    ];
+  const defaultProps = {
+    value: "",
+    size: 5,
+    unfilteredContentFetchUrl: endpoint,
+    fetchUrlFilterQuery: "oid",
+  };
 
-    const onChangeMock = sinon.spy();
-    const contentConverterMock = sinon.spy(() => {
-      shouldContinue = true;
-      return mockData;
-    });
+  function renderList(overrides = {}) {
+    const onChange = jest.fn();
+    const onFiltered = jest.fn();
 
-    fetch.mockResponse(JSON.stringify(mockData));
-
-    let rendered;
-
-    act(() => {
-      rendered = mount(
+    const result = render(
         <FilterableList
-          onChange={onChangeMock}
-          value=""
-          size={5}
-          unfilteredContentFetchUrl="http://mock-server/endpoint"
-          fetchUrlFilterQuery="oid"
-          unfilteredContentConverter={contentConverterMock}
-          initialLoad={true}
+            {...defaultProps}
+            onChange={onChange}
+            onFiltered={onFiltered}
+            {...overrides}
         />
-      );
-    });
+    );
 
-    act(() => {
-      rendered.setProps({}, () => {
-        timeoutWaiter(() => shouldContinue)
-          .then(() => {
-            rendered.update();
-            const select = rendered.find("select");
-            const elements = select.children();
-            expect(fetch.mock.calls.length).toBe(1);
-            expect(fetch.mock.calls[0][0]).toEqual(
-              "http://mock-server/endpoint?oid="
-            ); //there is no search value for initial load
-            expect(elements.length).toBe(3);
-            done();
-          })
-          .catch((err) => done.fail(err));
-      }); //force a re-render - see https://airbnb.io/enzyme/docs/api/ShallowWrapper/update.html
-    });
-  });
-
-  it("should load data on textbox change with a GET request", (done) => {
-    let shouldContinue = false;
-    const mockData = [
-      { name: "row1", value: "value1" },
-      { name: "row2", value: "value2" },
-      { name: "row3", value: "value3" },
-    ];
-
-    const onChangeMock = sinon.spy();
-    const contentConverterMock = sinon.spy(() => {
-      shouldContinue = true;
-      return mockData;
-    });
-
-    fetch.mockResponse(JSON.stringify(mockData));
-
-    let rendered;
-    act(() => {
-      rendered = mount(
-        <FilterableList
-          onChange={onChangeMock}
-          value=""
-          size={5}
-          unfilteredContentFetchUrl="http://mock-server/endpoint"
-          fetchUrlFilterQuery="oid"
-          unfilteredContentConverter={contentConverterMock}
-        />
-      );
-    });
-
-    act(() => {
-      const searchbox = rendered.find("input").first();
-      searchbox.simulate("change", { target: { value: "test" } });
-    });
-
-    act(() => {
-      rendered.setProps({}, () => {
-        timeoutWaiter(() => shouldContinue)
-          .then(() => {
-            rendered.update();
-            const select = rendered.find("select");
-            const elements = select.children();
-            expect(fetch.mock.calls.length).toBe(2); //one for initial load, one for the update
-            expect(fetch.mock.calls[1][0]).toEqual(
-              "http://mock-server/endpoint?oid=test"
-            );
-            expect(elements.length).toBe(3);
-            done();
-          })
-          .catch((err) => done.fail(err));
-      }); //force a re-render - see https://airbnb.io/enzyme/docs/api/ShallowWrapper/update.html
-    });
-  });
-
-  it("should perform a PUT request with a body from the makeSearchDoc callback if makeSearchDoc is specified", (done) => {
-    let shouldContinue = false;
-    const mockData = [
-      { name: "row1", value: "value1" },
-      { name: "row2", value: "value2" },
-      { name: "row3", value: "value3" },
-    ];
-
-    const onChangeMock = sinon.spy();
-    const makeSearchDocMock = sinon.spy(() => {
-      return { some: "key" };
-    });
-    const contentConverterMock = sinon.spy(() => {
-      shouldContinue = true;
-      return mockData;
-    });
-
-    fetch.mockResponse(JSON.stringify(mockData));
-
-    let rendered;
-
-    act(() => {
-      rendered = mount(
-        <FilterableList
-          onChange={onChangeMock}
-          value=""
-          size={5}
-          unfilteredContentFetchUrl="http://mock-server/endpoint"
-          unfilteredContentConverter={contentConverterMock}
-          makeSearchDoc={makeSearchDocMock}
-        />
-      );
-    });
-
-    act(() => {
-      const searchbox = rendered.find("input").first();
-      searchbox.simulate("change", { target: { value: "test" } });
-    });
-
-    act(() => {
-      rendered.setProps({}, () => {
-        timeoutWaiter(() => shouldContinue)
-          .then(() => {
-            rendered.update();
-            const select = rendered.find("select");
-            const elements = select.children();
-            expect(fetch.mock.calls.length).toBe(2);
-            expect(fetch.mock.calls[0][0]).toEqual(
-              "http://mock-server/endpoint"
-            );
-            expect(fetch.mock.calls[0][1]).toEqual({
-              method: "PUT",
-              credentials: "omit",
-              body: '{"some":"key"}',
-              headers: { "Content-Type": "application/json" },
-            });
-            expect(elements.length).toBe(3);
-            expect(makeSearchDocMock.calledTwice).toBeTruthy();
-            done();
-          })
-          .catch((err) => done.fail(err));
-      }); //force a re-render - see https://airbnb.io/enzyme/docs/api/ShallowWrapper/update.html
-    });
-  });
-
-  function timeoutWaiter(checkFunc, ctr) {
-    return new Promise((resolve, reject) => {
-      window.setTimeout(() => {
-        if (checkFunc()) {
-          resolve();
-        } else {
-          const incr = ctr ? ctr + 1 : 1;
-          if (incr > timeoutIterationLimit) {
-            reject("Reached iteration limit");
-          } else {
-            timeoutWaiter(checkFunc, incr)
-              .then(() => resolve())
-              .catch((err) => reject(err));
-          }
-        }
-      }, 100);
-    });
+    return {
+      ...result,
+      onChange,
+      onFiltered,
+      listbox: screen.getByRole("listbox"),
+      searchbox: screen.getByRole("textbox"),
+    };
   }
 
-  it("should pass data though a provided content converter callback", (done) => {
-    const onChangeMock = sinon.spy();
-    let shouldContinue = false;
-
-    const contentConverterMock = sinon.spy(() => {
-      shouldContinue = true;
-      return [];
-    });
-
-    const mockData = [
-      { name: "row1", value: "value1" },
-      { name: "row2", value: "value2" },
-      { name: "row3", value: "value3" },
-    ];
-
+  beforeEach(() => {
+    fetch.resetMocks();
     fetch.mockResponse(JSON.stringify(mockData));
-
-    let valueHolder = "";
-
-    let rendered;
-    act(() => {
-      rendered = mount(
-        <FilterableList
-          onChange={onChangeMock}
-          value={valueHolder}
-          size={5}
-          unfilteredContentFetchUrl="http://mock-server/endpoint"
-          fetchUrlFilterQuery="oid"
-          unfilteredContentConverter={contentConverterMock}
-        />
-      );
-    });
-
-    act(() => {
-      const searchbox = rendered.find("input").first();
-      searchbox.simulate("change", { target: { value: "test" } });
-
-      rendered.setProps({}, () => {
-        timeoutWaiter(() => shouldContinue)
-          .then(() => {
-            const select = rendered.find("select");
-            const elements = select.children();
-            expect(fetch.mock.calls.length).toBe(2);
-            expect(contentConverterMock.calledWith(mockData)).toBe(true);
-            done();
-          })
-          .catch((err) => done.fail(err));
-      }); //force a re-render - see https://airbnb.io/enzyme/docs/api/ShallowWrapper/update.html
-    });
   });
 
-  it("should call the onChange callback when something is selected", () => {
-    const onChangeMock = sinon.spy();
-    fetch.mockResponse(JSON.stringify(["row1", "row2", "row3"]));
+  it("should load data on mount", async () => {
+    const converter = jest.fn((data) => data);
 
-    let rendered;
-    act(() => {
-      rendered = shallow(
-        <FilterableList
-          onChange={onChangeMock}
-          value="something"
-          size={5}
-          unfilteredContentFetchUrl="http://mock-server/endpoint"
-        />
-      );
+    const { listbox, onFiltered } = renderList({
+      unfilteredContentConverter: converter,
     });
 
-    act(() => {
-      const listbox = rendered.find("select").first();
-      listbox.simulate("change", { target: { value: "test" } });
-      expect(onChangeMock.getCall(0).calledWith("test")).toBe(true);
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
     });
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(
+        `${endpoint}?oid=`,
+        expect.objectContaining({
+          method: "GET",
+          credentials: "omit",
+        })
+    );
+
+    expect(converter).toHaveBeenCalledWith(mockData);
+
+    const options = within(listbox).getAllByRole("option");
+
+    expect(options.map((option) => option.textContent)).toEqual([
+      "row1",
+      "row2",
+      "row3",
+    ]);
+
+    expect(options.map((option) => option.value)).toEqual([
+      "value1",
+      "value2",
+      "value3",
+    ]);
   });
 
-  it("should set the value parameter of the select box to the value prop", () => {
-    const onChangeMock = sinon.spy();
-    fetch.mockResponse(JSON.stringify(["row1", "row2", "row3"]));
+  it("should load data on textbox change with a GET request", async () => {
+    const { listbox, searchbox, onFiltered } = renderList();
 
-    let rendered;
-    act(() => {
-      rendered = mount(
-        <FilterableList
-          onChange={onChangeMock}
-          value="something"
-          size={5}
-          unfilteredContentFetchUrl="http://mock-server/endpoint"
-        />
-      );
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
     });
 
-    act(() => {
-      const listbox = rendered.find("select").first();
-      expect(listbox.props().value).toEqual("something");
-      expect(listbox.props().size).toEqual(5);
+    fetch.mockResponseOnce(
+        JSON.stringify([{ name: "test result", value: "test-value" }])
+    );
+
+    fireEvent.change(searchbox, {
+      target: { value: "test" },
     });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("test");
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    expect(fetch).toHaveBeenNthCalledWith(
+        2,
+        `${endpoint}?oid=test`,
+        expect.objectContaining({
+          method: "GET",
+          credentials: "omit",
+        })
+    );
+
+    const options = within(listbox).getAllByRole("option");
+
+    expect(options).toHaveLength(1);
+    expect(options[0].textContent).toBe("test result");
+    expect(options[0].value).toBe("test-value");
   });
 
-  it("should populate with unfilteredContent if supplied", () => {
-    const onChangeMock = sinon.spy();
-    const mockData = [
-      { name: "row1", value: "value1" },
-      { name: "row2", value: "value2" },
-      { name: "row3", value: "value3" },
-    ];
+  it("should perform a PUT request with a body from the makeSearchDoc callback", async () => {
+    const makeSearchDoc = jest.fn((search) => ({
+      some: "key",
+      search,
+    }));
 
-    let rendered;
-    act(() => {
-      rendered = mount(
-        <FilterableList
-          onChange={onChangeMock}
-          value="something"
-          size={5}
-          unfilteredContent={mockData}
-        />
-      );
+    const { listbox, searchbox, onFiltered } = renderList({
+      makeSearchDoc,
     });
 
-    act(() => {
-      rendered.update();
-      const listbox = rendered.find("select").first();
-      const options = listbox.find("option");
-      expect(options.length).toEqual(3);
-      const firstOpt = options.first();
-      expect(firstOpt.props().value).toEqual("value1");
-      expect(firstOpt.text()).toEqual("row1");
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
     });
+
+    fireEvent.change(searchbox, {
+      target: { value: "test" },
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("test");
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    expect(makeSearchDoc).toHaveBeenCalledTimes(2);
+    expect(makeSearchDoc).toHaveBeenNthCalledWith(1, "");
+    expect(makeSearchDoc).toHaveBeenNthCalledWith(2, "test");
+
+    expect(fetch).toHaveBeenNthCalledWith(1, endpoint, {
+      method: "PUT",
+      credentials: "omit",
+      body: JSON.stringify({ some: "key", search: "" }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    expect(fetch).toHaveBeenNthCalledWith(2, endpoint, {
+      method: "PUT",
+      credentials: "omit",
+      body: JSON.stringify({ some: "key", search: "test" }),
+      headers: { "Content-Type": "application/json" },
+    });
+
+    expect(within(listbox).getAllByRole("option")).toHaveLength(3);
+  });
+
+  it("should pass data through a provided content converter callback", async () => {
+    const converter = jest.fn(() => [
+      { name: "Converted row", value: "converted-value" },
+    ]);
+
+    const { listbox, searchbox, onFiltered } = renderList({
+      unfilteredContentConverter: converter,
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
+    });
+
+    fireEvent.change(searchbox, {
+      target: { value: "test" },
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("test");
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(converter).toHaveBeenCalledTimes(2);
+    expect(converter).toHaveBeenCalledWith(mockData);
+
+    const options = within(listbox).getAllByRole("option");
+
+    expect(options).toHaveLength(1);
+    expect(options[0].textContent).toBe("Converted row");
+    expect(options[0].value).toBe("converted-value");
+  });
+
+  it("should call the onChange callback when something is selected", async () => {
+    const { listbox, onChange, onFiltered } = renderList({
+      value: "value1",
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
+    });
+
+    fireEvent.change(listbox, {
+      target: { value: "value2" },
+    });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("value2");
+  });
+
+  it("should set the value and size of the select box from props", async () => {
+    const { listbox, onFiltered } = renderList({
+      value: "value2",
+      size: 5,
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
+    });
+
+    expect(listbox.value).toBe("value2");
+    expect(listbox.size).toBe(5);
+
+    const selectedOption = within(listbox).getByRole("option", {
+      name: "row2",
+    });
+
+    expect(selectedOption.selected).toBe(true);
+  });
+
+  it("should populate with unfilteredContent if supplied", async () => {
+    const { listbox, onFiltered } = renderList({
+      unfilteredContentFetchUrl: undefined,
+      unfilteredContent: [...mockData],
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
+    });
+
+    const options = within(listbox).getAllByRole("option");
+
+    expect(options).toHaveLength(3);
+    expect(options[0].value).toBe("value1");
+    expect(options[0].textContent).toBe("row1");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("should filter static content without making a server request", async () => {
+    const { listbox, searchbox, onFiltered } = renderList({
+      unfilteredContentFetchUrl: undefined,
+      unfilteredContent: [...mockData],
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
+    });
+
+    fireEvent.change(searchbox, {
+      target: { value: "ROW2" },
+    });
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("ROW2");
+      expect(within(listbox).getAllByRole("option")).toHaveLength(1);
+    });
+
+    const options = within(listbox).getAllByRole("option");
+
+    expect(options).toHaveLength(1);
+    expect(options[0].value).toBe("value2");
+    expect(options[0].textContent).toBe("row2");
+
+    fireEvent.change(searchbox, {
+      target: { value: "" },
+    });
+
+    await waitFor(() => {
+      expect(within(listbox).getAllByRole("option")).toHaveLength(3);
+      expect(onFiltered).toHaveBeenLastCalledWith("");
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("should display options in alphabetical order", async () => {
+    fetch.mockResponseOnce(
+        JSON.stringify([
+          { name: "Zulu", value: "z" },
+          { name: "Alpha", value: "a" },
+          { name: "Bravo", value: "b" },
+        ])
+    );
+
+    const { listbox, onFiltered } = renderList();
+
+    await waitFor(() => {
+      expect(onFiltered).toHaveBeenCalledWith("");
+    });
+
+    expect(
+        within(listbox)
+            .getAllByRole("option")
+            .map((option) => option.textContent)
+    ).toEqual(["Alpha", "Bravo", "Zulu"]);
   });
 });
