@@ -1,9 +1,7 @@
 // setup file
-import { configure } from 'enzyme';
-import Adapter from 'enzyme-adapter-react-16';
+require("jest-fetch-mock").enableMocks();
 
-configure({ adapter: new Adapter() });
-require('jest-fetch-mock').enableMocks();
-const { TextEncoder, TextDecoder } = require('util');
+const { TextEncoder, TextDecoder } = require("util");
+
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder;

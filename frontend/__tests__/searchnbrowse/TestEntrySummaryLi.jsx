@@ -1,56 +1,82 @@
 import React from "react";
-import { shallow } from "enzyme";
-import sinon from "sinon";
+import { render, screen, fireEvent } from "@testing-library/react";
 import EntrySummaryLi from "../../app/searchnbrowse/EntrySummaryLi";
 
 describe("EntrySummaryLi", () => {
-  it("should render a list entry with the given object details", () => {
-    const mockCb = sinon.spy();
-    const fakeEntry = {
-      oid: "1234567",
-      attributes: {
-        name: "path/to/some/file.mxf",
-        size: 1234,
-        ctime: "2020-01-02T03:04:05Z",
-      },
-      metadata: "KEY=value, ANOTHERKEY=anothervalue",
-    };
+  const fakeEntry = {
+    oid: "1234567",
+    attributes: {
+      name: "path/to/some/file.mxf",
+      size: 1234,
+      ctime: "2020-01-02T03:04:05Z",
+    },
+    metadata: "KEY=value, ANOTHERKEY=anothervalue",
+  };
 
-    const rendered = shallow(
-      <EntrySummaryLi entry={fakeEntry} entryClickedCb={mockCb} />
+  it("should render a list entry with the given object details", () => {
+    const mockCb = jest.fn();
+
+    const { container } = render(
+        <ul>
+          <EntrySummaryLi entry={fakeEntry} entryClickedCb={mockCb} />
+        </ul>
     );
 
-    expect(rendered.find("li.clickable")).toBeTruthy();
-    expect(rendered.find("p.filename").text()).toEqual("file.mxf");
-    const sups = rendered.find("p.supplementary");
-    expect(sups.length).toEqual(2);
-    expect(sups.at(0).text()).toEqual("1234 ");
-    expect(sups.at(1).text()).toEqual("2020-01-02T03:04:05Z");
-    expect(rendered.find("FontAwesomeIcon").length).toEqual(0);
+    const listItem = screen.getByRole("listitem");
+
+    expect(listItem.classList.contains("clickable")).toBe(true);
+    expect(container.querySelector("p.filename").textContent).toBe(
+        "file.mxf"
+    );
+
+    const sups = container.querySelectorAll("p.supplementary");
+
+    expect(sups.length).toBe(2);
+    expect(sups[0].textContent).toBe("1234 ");
+    expect(sups[1].textContent).toBe("2020-01-02T03:04:05Z");
+    expect(container.querySelector("#delete-icon")).toBeNull();
   });
 
   it("should show a rubbish bin icon if MXFS_INTRASH=true", () => {
-    const mockCb = sinon.spy();
-    const fakeEntry = {
-      oid: "1234567",
-      attributes: {
-        name: "path/to/some/file.mxf",
-        size: 1234,
-        ctime: "2020-01-02T03:04:05Z",
-      },
+    const mockCb = jest.fn();
+
+    const trashedEntry = {
+      ...fakeEntry,
       metadata: "KEY=value, ANOTHERKEY=anothervalue, MXFS_INTRASH=true",
     };
 
-    const rendered = shallow(
-      <EntrySummaryLi entry={fakeEntry} entryClickedCb={mockCb} />
+    const { container } = render(
+        <ul>
+          <EntrySummaryLi entry={trashedEntry} entryClickedCb={mockCb} />
+        </ul>
     );
 
-    expect(rendered.find("li.clickable")).toBeTruthy();
-    expect(rendered.find("p.filename").text()).toEqual("file.mxf");
-    const sups = rendered.find("p.supplementary");
-    expect(sups.length).toEqual(2);
-    expect(sups.at(1).text()).toEqual("2020-01-02T03:04:05Z");
-    const icon = rendered.find("#delete-icon");
-    expect(icon.length).toEqual(1);
+    const listItem = screen.getByRole("listitem");
+
+    expect(listItem.classList.contains("clickable")).toBe(true);
+    expect(container.querySelector("p.filename").textContent).toBe(
+        "file.mxf"
+    );
+
+    const sups = container.querySelectorAll("p.supplementary");
+
+    expect(sups.length).toBe(2);
+    expect(sups[1].textContent).toBe("2020-01-02T03:04:05Z");
+    expect(container.querySelectorAll("#delete-icon").length).toBe(1);
+  });
+
+  it("should invoke the callback with the entry when clicked", () => {
+    const mockCb = jest.fn();
+
+    render(
+        <ul>
+          <EntrySummaryLi entry={fakeEntry} entryClickedCb={mockCb} />
+        </ul>
+    );
+
+    fireEvent.click(screen.getByRole("listitem"));
+
+    expect(mockCb).toHaveBeenCalledTimes(1);
+    expect(mockCb).toHaveBeenCalledWith(fakeEntry);
   });
 });
